@@ -1,13 +1,19 @@
 name: bump-version
 
-# Fired by the release workflow of DiagScope/diagscope: the site shows the newest version in the terminal sample and in
-# the Maven plugin examples, and this keeps them current without anyone editing three pages.
+# Keeps the version shown in the three pages equal to the newest release. The release workflow of DiagScope/diagscope can
+# announce it (repository_dispatch), but that needs a token with write access to this repository. So the site also looks
+# for itself once a day, and by hand from the Actions tab: the releases repository is public, no secret is involved.
 on:
   repository_dispatch:
     types: [new-release]
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency: bump-version
 
 jobs:
   bump:
@@ -15,15 +21,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Update the version in the pages
+      - name: Find the newest version
         env:
-          VERSION: ${{ github.event.client_payload.version }}
+          GH_TOKEN: ${{ github.token }}
+          ANNOUNCED: ${{ github.event.client_payload.version }}
         run: |
-          perl -pi -e 's#(DiagScope )\d+\.\d+\.\d+(?= (?:·|analyzed))#$1$ENV{VERSION}#g; s#(--- diagscope:)\d+\.\d+\.\d+(:scan)#$1$ENV{VERSION}$2#g; s#(&lt;version&gt;)\d[^&]*(&lt;/version&gt;)#$1$ENV{VERSION}$2#g; s#(diagscope-maven-plugin:)\d[^:\s\\]*(:scan)#$1$ENV{VERSION}$2#g' index.html index-es.html index-pt.html
+          version="${ANNOUNCED:-$(gh api repos/DiagScope/releases/releases/latest --jq .tag_name)}"
+          version="${version#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::Not a version: '$version'"; exit 1; fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Update the version in the pages
+        run: |
+          perl -pi -e 's#(&lt;version&gt;)\d[^&]*(&lt;/version&gt;)#$1$ENV{VERSION}$2#g; s#(diagscope-maven-plugin:)\d[^:\s\\]*(:scan)#$1$ENV{VERSION}$2#g' index.html index-es.html index-pt.html
+          for page in index.html index-es.html index-pt.html; do
+            if [ "$(grep -oF -e "$VERSION" "$page" | wc -l)" -lt 2 ]; then echo "::error file=$page::The version was not found where it should be."; exit 1; fi
+          done
 
       - name: Commit and push
-        env:
-          VERSION: ${{ github.event.client_payload.version }}
         run: |
           if [ -z "$(git status --porcelain)" ]; then echo "Already at $VERSION."; exit 0; fi
           git config user.name  "github-actions[bot]"

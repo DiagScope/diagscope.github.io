@@ -2,323 +2,136 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DiagScope — Static analysis for Java &amp; Kotlin</title>
-<meta name="description" content="DiagScope finds code that silently destroys diagnostic evidence in Java and Kotlin: swallowed exceptions, missing transactions, HTTP calls without timeouts. Run it in your Maven build, with your AI assistant, or on its own.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DiagScope: find the failure your log will not show</title>
+<meta name="description" content="DiagScope reads Java and Kotlin code and shows, before you deploy, where a failure will vanish without a trace. Runs in Maven, in a terminal, in CI or alongside your AI assistant.">
+<meta property="og:title" content="The payment failed. The log says nothing.">
+<meta property="og:description" content="DiagScope reads Java and Kotlin code and shows, before you deploy, where a failure will vanish without a trace. Runs in Maven, in a terminal, in CI or alongside your AI assistant.">
+<meta property="og:type" content="website">
+<link rel="alternate" hreflang="pt-BR" href="https://diagscope.github.io/index-pt.html">
+<link rel="alternate" hreflang="en" href="https://diagscope.github.io/">
+<link rel="alternate" hreflang="es" href="https://diagscope.github.io/index-es.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <script>
-// Light is the default. Dark is applied only when the visitor chose it with the button; the choice is remembered.
-try { if (localStorage.getItem('diagscope-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+// Light is the default; dark only when the visitor chose it with the button.
+try { if (localStorage.getItem('diagscope-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+document.documentElement.classList.add('js');
 </script>
-<meta name="theme-color" content="#f2f5f3">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<nav>
-  <div class="wrap">
-    <a href="#" class="logo">
-            DiagScope
-    </a>
-    <div class="nav-right">
-      <div class="nav-links"><a href="#maven">Maven</a><a href="#ai">AI assistants</a><a href="#standalone">Standalone</a></div>
-      
-      <a href="https://github.com/DiagScope/homebrew-tap" class="nav-gh" target="_blank" rel="noopener">
-        <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-        GitHub
-      </a>
-      <button type="button" class="theme-toggle" data-to-dark="Switch to the dark theme" data-to-light="Switch to the light theme" aria-label="Switch to the dark theme"></button>
-      <div class="lang-sw">
-        <a href="index.html" class="on">EN</a>·<a href="index-es.html">ES</a>·<a href="index-pt.html">PT</a>
-      </div>
-    </div>
-  </div>
-</nav>
-
-<header class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <span class="badge">Static analysis · Java &amp; Kotlin</span>
-      <h1>Find the code that <em>hides failures</em> before production does</h1>
-      <p class="hero-sub">DiagScope reads your Java and Kotlin source and reports code that silently destroys diagnostic evidence — swallowed exceptions, missing transactions, HTTP calls without timeouts. Run it in your Maven build, let your AI assistant run it, or use it on its own. Nothing leaves your machine.</p>
-      <div class="hero-cmds">
-        <span class="cmd-cap">In your Maven build</span>
-        <div class="cmd"><span class="pr">$</span> <span class="g">mvn io.github.diagscope:diagscope-maven-plugin:0.1.8:scan</span></div>
-        <span class="cmd-cap">Standalone, with Homebrew</span>
-        <div class="cmd"><span class="pr">$</span> <span class="g">brew tap DiagScope/tap &amp;&amp; brew install diagscope</span></div>
-      </div>
-      <p class="hero-note">Maven plugin &nbsp;·&nbsp; AI assistants &nbsp;·&nbsp; Standalone CLI &nbsp;·&nbsp; Java &amp; Kotlin &nbsp;·&nbsp; Spring / Quarkus / Micronaut</p>
-    </div>
-
-    <div class="term" aria-label="Example Maven build output">
-      <div class="term-bar">
-        <span class="term-label">terminal</span>
-      </div>
-      <div class="term-body">
-        <span class="tl tl-cmd">$ mvn verify</span>
-        <span class="tl tl-gap"></span>
-        <span class="tl tl-dim">[INFO] --- diagscope:0.1.8:scan (default) @ payment-service ---</span>
-        <span class="tl tl-brand">[INFO] DiagScope 0.1.8 analyzed 12 files in 340 ms.</span>
-        <span class="tl tl-dim">[INFO] Findings: 5 | Parse failures: 0 | Flow boundaries: 6</span>
-        <span class="tl tl-gap"></span>
-        <span class="tl tl-err">[ERROR] Gate failed:</span>
-        <span class="tl tl-err">[ERROR]   - 1 finding(s): severity &gt;= ERROR, confidence &gt;= HIGH</span>
-        <span class="tl tl-fin">[INFO] BUILD FAILURE</span>
-      </div>
-    </div>
-  </div>
+<header class="top wrap">
+  <a class="name" href="index.html">DiagScope</a>
+  <nav><ul><li><a href="#achados">What it finds</a></li><li><a href="#usar">How to use it</a></li><li><a href="example-report.html">Example report</a></li><li><a href="https://github.com/DiagScope/diagscope/blob/main/docs/CLI.md">Documentation</a></li><li><a href="https://github.com/DiagScope/diagscope">GitHub</a></li></ul></nav>
+  <div class="langs"><a href="index.html" lang="en" hreflang="en" aria-current="page">EN</a><a href="index-es.html" lang="es" hreflang="es">ES</a><a href="index-pt.html" lang="pt-BR" hreflang="pt-BR">PT</a></div>
 </header>
 
-<section class="ways" id="ways">
-  <div class="wrap">
-    <span class="sec-label">Three ways in</span>
-    <h2>Pick where it fits your workflow</h2>
-    <div class="steps">
-      <div class="step">
-        <span class="step-n">01 — In your build</span>
-        <h3>Maven plugin</h3>
-        <p><code>mvn verify</code> fails by the tolerance you set. One POM entry, nothing else to install.</p>
-        <a class="more" href="#maven">Set it up →</a>
-      </div>
-      <div class="step">
-        <span class="step-n">02 — With your AI assistant</span>
-        <h3>Check generated code</h3>
-        <p>Instructions and a hook make the assistant run DiagScope before it says it is done.</p>
-        <a class="more" href="#ai">See how →</a>
-      </div>
-      <div class="step">
-        <span class="step-n">03 — Standalone</span>
-        <h3>No dependency in your project</h3>
-        <p>A CLI for any build and any CI, from Homebrew or a JAR. For when a build plugin is not welcome.</p>
-        <a class="more" href="#standalone">Install it →</a>
+<main id="main">
+  <div class="wrap opening">
+    <h1><span>The payment failed.</span> <span>The log says nothing.</span></h1>
+    <div class="lead">
+      <p class="sub">DiagScope reads your Java and Kotlin code and shows, before you deploy, where a failure will vanish without a trace.</p>
+      <div class="try">
+        <p>Run it now on a Maven project, without touching the POM:</p>
+        <div class="snippet command"><pre tabindex="0"><code>mvn io.github.diagscope:diagscope-maven-plugin:0.1.9:scan</code></pre><button type="button" class="copy" data-done="Copied">Copy</button></div>
       </div>
     </div>
   </div>
-</section>
 
-<section class="use maven" id="maven">
-  <div class="wrap">
-    <span class="sec-label">In your Maven build</span>
-    <h2>Fail the build, not the production</h2>
-    <p class="ai-intro">A Maven plugin runs DiagScope during <code>mvn verify</code> and fails the build by the tolerance you chose. It is on Maven Central: no repository to add, and nothing else to install.</p>
-    <div class="use-grid">
-      <div class="use-item">
-        <h3>Add it to the POM</h3>
-        <p>One plugin entry. With no gate configured it only reports, so you can adopt it first and tighten later.</p>
-        <div class="cmd" style="flex-direction:column;align-items:flex-start;gap:2px;font-size:.74rem;">
-          <span class="g" style="white-space:pre">&lt;plugin&gt;</span>
-          <span class="g" style="white-space:pre">  &lt;groupId&gt;io.github.diagscope&lt;/groupId&gt;</span>
-          <span class="g" style="white-space:pre">  &lt;artifactId&gt;diagscope-maven-plugin&lt;/artifactId&gt;</span>
-          <span class="g" style="white-space:pre">  &lt;version&gt;0.1.8&lt;/version&gt;</span>
-          <span class="g" style="white-space:pre">  &lt;executions&gt;&lt;execution&gt;</span>
-          <span class="g" style="white-space:pre">    &lt;goals&gt;&lt;goal&gt;scan&lt;/goal&gt;&lt;/goals&gt;</span>
-          <span class="g" style="white-space:pre">  &lt;/execution&gt;&lt;/executions&gt;</span>
-          <span class="g" style="white-space:pre">&lt;/plugin&gt;</span>
-        </div>
-      </div>
-      <div class="use-item">
-        <h3>Choose how strict to be</h3>
-        <p>The same <code>diagscope.yml</code> that governs the command line governs the build. Or decide per run, or per branch with a profile.</p>
-        <div class="cmd" style="flex-direction:column;align-items:flex-start;gap:4px;font-size:.78rem;">
-          <span><span class="pr">$</span> <span class="g">mvn verify -Ddiagscope.failOn=ERROR \</span></span>
-          <span><span class="g">    -Ddiagscope.failOnConfidence=HIGH</span></span>
-          <span><span class="pr">$</span> <span class="g">mvn verify -Ddiagscope.gateProfile=release</span></span>
-        </div>
-      </div>
-      <div class="use-item">
-        <h3>Run it once</h3>
-        <p>No edit to the POM: useful to try it on a project, or in a pipeline step of its own.</p>
-        <div class="cmd" style="flex-direction:column;align-items:flex-start;gap:4px;font-size:.78rem;">
-          <span><span class="pr">$</span> <span class="g">mvn io.github.diagscope:diagscope-maven-plugin:0.1.8:scan \</span></span>
-          <span><span class="g">    -Ddiagscope.failOn=ERROR</span></span>
-        </div>
+  <section class="case" id="case">
+    <div class="source">
+      <h2>The code</h2>
+      <pre tabindex="0"><code><span class="ln">34</span>Receipt charge(Order order) {
+<span class="ln">35</span>    log.info("Charging order {}", order.id());
+<span class="ln">36</span>    try {
+<span class="ln">37</span>        return gateway.charge(order);
+<span class="ln hit">38</span>    } <span class="wave">catch (GatewayException e)</span> {
+<span class="ln">39</span>        <span class="was">return Receipt.empty();</span><span class="now">throw new ChargeFailed(order.id(), e);</span>
+<span class="ln">40</span>    }
+<span class="ln">41</span>}</code></pre>
+      <p class="says was"><strong>DiagScope on line 38:</strong> <span lang="en">Exception is converted to a normal return value without preserving diagnostic evidence.</span></p>
+      <p class="says now"><strong>DiagScope has nothing to say about line 38.</strong></p>
+    </div>
+    <div class="log">
+      <h2>The incident log</h2>
+      <ol class="sheet" lang="en" aria-live="polite">
+        <li>14:02:11 INFO  POST /orders/8841/payment</li>
+        <li>14:02:11 INFO  Charging order 8841</li>
+        <li class="gap"><span class="was note" lang="en">The charge failed here</span><span class="now">14:02:14 ERROR Payment failed, order 8841</span></li>
+        <li class="gap"><span class="now">         Cause: GatewayException, 503</span></li>
+        <li><span class="was">14:02:14 INFO  200 OK in 3089 ms</span><span class="now">14:02:14 INFO  502 in 3089 ms</span></li>
+      </ol>
+      <div class="act">
+        <button type="button" id="fix" data-fix="Fix the code" data-unfix="Undo the fix">Fix the code</button>
+        <p><span class="was">The customer got a 200 and an empty receipt. Nobody was told.</span><span class="now">The customer gets an error, and the log says which order failed and why.</span></p>
       </div>
     </div>
-    <p class="ai-note">Maven runs on JDK 17 or newer. In a multi-module build each module is judged on its own, <code>pom</code> modules are skipped, and one <code>diagscope.yml</code> at the root governs them all. The analyzer comes with the plugin: one download of about 78 MB, cached afterwards.</p>
-  </div>
-</section>
+  </section>
 
-<section class="use ai" id="ai">
-  <div class="wrap">
-    <span class="sec-label">With AI assistants</span>
-    <h2>Let your coding assistant check its own work</h2>
-    <p class="ai-intro">When a team generates code with an assistant, DiagScope can run before the assistant says it is done, so swallowed errors and missing logs are fixed in the same session instead of in production.</p>
-    <div class="use-grid">
-      <div class="use-item">
-        <h3>Set it up once</h3>
-        <p>Writes a short instruction block into <code>AGENTS.md</code> and <code>CLAUDE.md</code>, and adds a Claude Code hook that scans the changed files when a task ends. Existing content is never overwritten.</p>
-        <div class="cmd"><span class="pr">$</span> <span class="g">diagscope init-agent</span></div>
-      </div>
-      <div class="use-item">
-        <h3>Output made for assistants</h3>
-        <p>Compact plain text, worst finding first, a fix line for each. About 3 KB where the Markdown report has 22 KB. The exit code still comes from your gate.</p>
-        <div class="cmd" style="flex-direction:column;align-items:flex-start;gap:4px;font-size:.78rem;">
-          <span><span class="pr">$</span> <span class="g">diagscope scan --format AGENT \</span></span>
-          <span><span class="g">    --files src/main/java/PaymentService.java</span></span>
-        </div>
-      </div>
-      <div class="use-item">
-        <h3>Choose how strict to be</h3>
-        <p>Tolerance lives in <code>diagscope.yml</code>, so it is reviewed with the code. Fail on high-confidence errors, tolerate a few warnings, or define a stricter profile for release branches.</p>
-        <div class="cmd" style="flex-direction:column;align-items:flex-start;gap:2px;font-size:.78rem;">
-          <span class="g" style="white-space:pre">gate:</span>
-          <span class="g" style="white-space:pre">  failOn:</span>
-          <span class="g" style="white-space:pre">    - severity: ERROR</span>
-          <span class="g" style="white-space:pre">      confidence: HIGH</span>
-          <span class="g" style="white-space:pre">  maxFindings: { WARNING: 20 }</span>
-        </div>
-      </div>
+  <section class="wrap finds" id="achados">
+    <h2>What else gets through review</h2>
+    <p class="intro">These lines compile, pass the tests and look fine in a pull request. The problem only shows in production.</p>
+    <ul><li><pre tabindex="0"><code>kafkaTemplate.send(&quot;payments&quot;, event);</code></pre><div><p>The result of the send is dropped. If the broker rejects the message, this flow carries on as if it had been published.</p><p class="rule">KAFKA_SEND_RESULT_IGNORED</p></div></li><li><pre tabindex="0"><code>markPaid(order, receipt);</code></pre><div><p>The internal call does not go through the Spring proxy. The method says <code>@Transactional</code>, but not on this path.</p><p class="rule">AOP_SELF_INVOCATION</p></div></li><li><pre tabindex="0"><code>restTemplate.postForObject(url, order, Receipt.class);</code></pre><div><p>The <code>RestTemplate</code> was created without a timeout. If the gateway hangs, the thread hangs with it.</p><p class="rule">HTTP_TIMEOUT_NOT_SET</p></div></li><li><pre tabindex="0"><code>registry.counter(&quot;payments&quot;, &quot;orderId&quot;, id).increment();</code></pre><div><p>Every order creates a new time series. The monitoring bill grows with your sales.</p><p class="rule">HIGH_CARDINALITY_METRIC_TAG</p></div></li><li><pre tabindex="0"><code>for (Order order : orders) {
+    customerRepository.findById(order.customerId());
+}</code></pre><div><p>One database query for each item in the list. With ten orders, nobody notices.</p><p class="rule">N_PLUS_ONE_QUERY_RISK</p></div></li></ul>
+    <p class="more">There are more rules on exceptions, transactions, concurrency, Kafka, security and tests. <a href="https://github.com/DiagScope/diagscope/blob/main/docs/RULES.md">Browse the catalog</a>, where each one is explained.</p>
+  </section>
+
+  <section class="wrap use" id="usar">
+    <h2>Add it to your project</h2>
+    <div class="ways">
+      <div class="tabs"><a href="#maven" id="tab-maven">Maven</a><a href="#ai" id="tab-ai">AI assistant</a><a href="#ci" id="tab-ci">GitHub CI</a><a href="#standalone" id="tab-standalone">Terminal</a></div>
+      <div class="panels"><section class="panel" id="maven" aria-labelledby="h-maven"><h3 id="h-maven">Maven</h3><p>One entry in the POM and DiagScope runs in <code>mvn verify</code>.</p><div class="snippet"><pre tabindex="0"><code>&lt;plugin&gt;
+  &lt;groupId&gt;io.github.diagscope&lt;/groupId&gt;
+  &lt;artifactId&gt;diagscope-maven-plugin&lt;/artifactId&gt;
+  &lt;version&gt;0.1.9&lt;/version&gt;
+  &lt;executions&gt;
+    &lt;execution&gt;
+      &lt;goals&gt;&lt;goal&gt;scan&lt;/goal&gt;&lt;/goals&gt;
+    &lt;/execution&gt;
+  &lt;/executions&gt;
+&lt;/plugin&gt;</code></pre><button type="button" class="copy" data-done="Copied">Copy</button></div><p>On its own it only writes the report. When you want it to stop the build, say how much you tolerate in <code>diagscope.yml</code>:</p><div class="snippet"><pre tabindex="0"><code>schemaVersion: &quot;1.0&quot;
+gate:
+  failOn:
+    - severity: ERROR
+      confidence: HIGH</code></pre><button type="button" class="copy" data-done="Copied">Copy</button></div><p>Needs Maven 3.9 running on JDK 17 or newer. The first download is about 78 MB. <a href="https://github.com/DiagScope/diagscope/blob/main/docs/MAVEN_PLUGIN.md">All parameters</a>.</p></section><section class="panel" id="ai" aria-labelledby="h-ai"><h3 id="h-ai">AI assistant</h3><p>One command writes the instructions in <code>AGENTS.md</code> and <code>CLAUDE.md</code> and installs a Claude Code hook:</p><div class="snippet command"><pre tabindex="0"><code>diagscope init-agent</code></pre><button type="button" class="copy" data-done="Copied">Copy</button></div><p>When the assistant says it is done, the hook checks the files it changed. If there is a high-confidence error, the task goes back to it with the list of what to fix.</p><p>The hook only exists for Claude Code. Other assistants read the instructions, but nothing makes them follow. <a href="https://github.com/DiagScope/diagscope/blob/main/docs/CLI.md">How the hook works</a>.</p></section><section class="panel" id="ci" aria-labelledby="h-ci"><h3 id="h-ci">GitHub CI</h3><p>An action checks the pull request and stops only what it introduced:</p><div class="snippet"><pre tabindex="0"><code>- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- uses: DiagScope/diagscope@main
+  with:
+    fail-on: ERROR
+    changed-since: origin/${{ github.base_ref }}</code></pre><button type="button" class="copy" data-done="Copied">Copy</button></div><p>On an older project, record the current problems in a baseline file and only act on new ones. <a href="https://github.com/DiagScope/diagscope/blob/main/docs/CI.md">Other CI systems</a>.</p></section><section class="panel" id="standalone" aria-labelledby="h-standalone"><h3 id="h-standalone">Terminal</h3><p>Nothing is added to the project. Good for Gradle, for a repository that is not yours, or for a first look.</p><div class="snippet"><pre tabindex="0"><code>brew tap DiagScope/tap
+brew install diagscope
+diagscope scan --project .</code></pre><button type="button" class="copy" data-done="Copied">Copy</button></div><p>Without Homebrew, download the <a href="https://github.com/DiagScope/releases/releases">JAR</a> and run it with Java 17 or newer.</p></section></div>
     </div>
-    <p class="ai-note">The automatic hook is for Claude Code. Other assistants read the instructions in <code>AGENTS.md</code> and run the same command, but nothing forces them to. A scan takes 1 to 15 seconds depending on project size, so the check runs when the task ends, not after every edit. The assistant is told not to silence a finding without asking you.</p>
-  </div>
-</section>
+  </section>
 
-<section class="use standalone" id="standalone">
-  <div class="wrap">
-    <span class="sec-label">Standalone</span>
-    <h2>No dependency in your project</h2>
-    <p class="ai-intro">The same analyzer runs on its own. Use it when your company does not want a build plugin, when the build is Gradle, or to look at a repository you do not own. Nothing is added to the project.</p>
-    <div class="use-grid">
-      <div class="use-item">
-        <h3>Install</h3>
-        <p>Homebrew brings Java 17 with it. Without Homebrew, download the JAR and run it on Java 17 or newer.</p>
-        <div class="cmd" style="flex-direction:column;align-items:flex-start;gap:4px;font-size:.78rem;">
-          <span><span class="pr">$</span> <span class="g">brew tap DiagScope/tap</span></span>
-          <span><span class="pr">$</span> <span class="g">brew install diagscope</span></span>
-        </div>
-      </div>
-      <div class="use-item">
-        <h3>Scan a project</h3>
-        <p>No build step. REST endpoints, Kafka listeners and scheduled jobs are found as entrypoints; reports land in <code>target/diagscope</code> or <code>build/diagscope</code>.</p>
-        <div class="cmd"><span class="pr">$</span> <span class="g">diagscope scan --project .</span></div>
-      </div>
-      <div class="use-item">
-        <h3>CI gate — only new findings</h3>
-        <p>Fail the build only on findings introduced in this pull request, and leave the existing ones for later.</p>
-        <div class="cmd" style="flex-direction:column;align-items:flex-start;gap:4px;font-size:.78rem;">
-          <span><span class="pr">$</span> <span class="g">diagscope scan --project . --update-baseline</span></span>
-          <span><span class="pr">$</span> <span class="g">diagscope scan --project . --baseline --fail-on ERROR</span></span>
-        </div>
-      </div>
-      <div class="use-item">
-        <h3>Explain a finding, browse the rules</h3>
-        <p>The full description, why it matters and how to fix it; the catalog lists every rule with its severity, category and version.</p>
-        <div class="cmd" style="flex-direction:column;align-items:flex-start;gap:4px;font-size:.78rem;">
-          <span><span class="pr">$</span> <span class="g">diagscope explain SILENT_CATCH</span></span>
-          <span><span class="pr">$</span> <span class="g">diagscope rules</span></span>
-        </div>
-      </div>
+  <section class="wrap report" id="report">
+    <div>
+      <h2>The report</h2>
+      <p>One HTML file that opens in any browser, with no server and no network. It shows what to fix first and the path from the endpoint to the line with the problem.</p>
+      <p><a href="example-report.html">Open this report</a></p>
     </div>
-  </div>
-</section>
+    <a href="example-report.html" class="shot"><img src="assets/report-preview.png" width="1800" height="1130" loading="lazy" alt="DiagScope HTML report for the example project, with the ranked list of what to fix first"></a>
+  </section>
 
-<section class="what">
-  <div class="wrap">
-    <span class="sec-label">What it finds</span>
-    <h2>Code that fails silently</h2>
-    <p class="what-sub">Exceptions, transactions, concurrency, Kafka, performance, security, and more. Every finding names the entrypoint that reaches the problem.</p>
-    <div class="findings">
-      <div class="finding">
-        <span class="finding-id f-err">SILENT_CATCH</span>
-        <h3>Swallowed exception</h3>
-        <p>Caught and never logged or re-thrown — the failure simply disappears.</p>
-      </div>
-      <div class="finding">
-        <span class="finding-id f-warn">FUTURE_GET_WITHOUT_TIMEOUT</span>
-        <h3>Blocking call without timeout</h3>
-        <p>A thread hangs indefinitely waiting for a result that may never come.</p>
-      </div>
-      <div class="finding">
-        <span class="finding-id f-warn">MISSING_TRANSACTION_ANNOTATION</span>
-        <h3>Write without transaction</h3>
-        <p>If a later step fails, the first write is committed and cannot be rolled back.</p>
-      </div>
-      <div class="finding">
-        <span class="finding-id f-warn">HTTP_TIMEOUT_NOT_SET</span>
-        <h3>HTTP call with no timeout</h3>
-        <p>A slow upstream exhausts the thread pool and takes the whole service down.</p>
-      </div>
-      <div class="finding">
-        <span class="finding-id f-warn">N_PLUS_ONE_QUERY_RISK</span>
-        <h3>N+1 query in loop</h3>
-        <p>A database call inside a loop — scales linearly and degrades with data growth.</p>
-      </div>
-      <div class="finding">
-        <span class="finding-id f-warn">KAFKA_SEND_RESULT_IGNORED</span>
-        <h3>Kafka send not observed</h3>
-        <p>The publish result is dropped — failures are invisible to the caller.</p>
-      </div>
-    </div>
-  </div>
-</section>
+  <section class="wrap wrong" id="limits">
+    <h2>When it is wrong</h2>
+    <div><p>Static analysis gets things wrong, and so does this. We measured the false positives on open-source projects the rules had never seen. <a href="https://github.com/DiagScope/diagscope/blob/main/docs/RULE_AUDIT.md">The numbers and what is still to fix</a> are in the repository.</p><p>If a finding makes no sense in your case, you can dismiss it with a reason and an expiry date. If it is wrong, <a href="https://github.com/DiagScope/diagscope/issues">open an issue</a> with the piece of code.</p><p>DiagScope does not replace Sonar or your monitoring. It looks after one question: when this fails, will anyone be able to find out why?</p></div>
+  </section>
+</main>
 
-<section class="preview" id="report">
-  <div class="wrap">
-    <span class="sec-label">Report</span>
-    <h2>What the report looks like</h2>
-    <p class="sub">Open <code>report.html</code> in any browser. It is one self-contained file: no server, no network. It ranks what to fix first, filters by severity and confidence, and shows the call path from the entrypoint to each finding.</p>
-    <figure>
-      <a class="shot" href="example-report.html" aria-label="Open the live example report">
-        <img src="assets/report-preview.png" width="1360" height="2600" loading="lazy" alt="DiagScope HTML report: executive summary by rule, severity and confidence, a ranked "Fix these first" list, and findings with file, line and the flow that reaches them">
-      </a>
-      <figcaption>Real report generated from a small sample project. <a href="example-report.html">Open the live example report →</a></figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="cta">
-  <div class="wrap">
-    <div class="cta-inner">
-      <h2>Try it on your own code.</h2>
-      <p>One command, or one entry in the POM.</p>
-      <div class="brew-cmd">
-        <span class="pr">$</span>
-        <span class="g">mvn io.github.diagscope:diagscope-maven-plugin:0.1.8:scan</span>
-      </div>
-      <div class="brew-cmd brew-alt">
-        <span class="pr">or standalone:</span>
-        <span class="g">brew tap DiagScope/tap &amp;&amp; brew install diagscope</span>
-      </div>
-      <div class="cta-btns">
-        <a href="https://github.com/DiagScope/diagscope/blob/main/docs/MAVEN_PLUGIN.md" class="btn btn-white" target="_blank" rel="noopener">Maven plugin docs →</a>
-        <a href="https://github.com/DiagScope/homebrew-tap" class="btn btn-ghost" target="_blank" rel="noopener">Homebrew tap</a>
-        <a href="example-report.html" class="btn btn-ghost">Example report</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap foot">
-    <span class="foot-brand"><strong>DiagScope</strong> — static diagnostic coverage for Java &amp; Kotlin.</span>
-    <div class="foot-links">
-      <a href="https://github.com/DiagScope/homebrew-tap" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://repo1.maven.org/maven2/io/github/diagscope/" target="_blank" rel="noopener">Maven Central</a>
-      <a href="example-report.html">Example report</a>
-    </div>
-  </div>
+<footer class="wrap foot">
+  <p>Open source under Apache 2.0. Your code never leaves your machine.</p>
+  <ul>
+    <li><a href="https://github.com/DiagScope/diagscope">Source code</a></li>
+    <li><a href="https://central.sonatype.com/artifact/io.github.diagscope/diagscope-maven-plugin">Maven Central</a></li>
+    <li><button type="button" id="theme" data-dark="Dark theme" data-light="Light theme">Dark theme</button></li>
+  </ul>
 </footer>
-
-<script>
-(function () {
-  var button = document.querySelector('.theme-toggle');
-  if (!button) return;
-  var labels = { light: button.getAttribute('data-to-dark'), dark: button.getAttribute('data-to-light') };
-  function show() {
-    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    button.setAttribute('aria-label', dark ? labels.dark : labels.light);
-    button.setAttribute('title', dark ? labels.dark : labels.light);
-  }
-  button.addEventListener('click', function () {
-    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    if (dark) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'dark');
-    try { localStorage.setItem('diagscope-theme', dark ? 'light' : 'dark'); } catch (e) {}
-    show();
-  });
-  show();
-})();
-</script>
+<script src="assets/site.js"></script>
 </body>
 </html>
